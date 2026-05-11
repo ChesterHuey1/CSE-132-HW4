@@ -1,0 +1,10 @@
+type_cname := \project_{type, cname}(loan \louterjoin_{no = lno} borrower);
+type_cnt := \aggr_{type; COUNT(cname) AS cnt}(type_cname);
+
+tc1 := \rename_{type1 <- type, cnt1 <- cnt}(type_cnt);
+tc2 := \rename_{type2 <- type, cnt2 <- cnt}(type_cnt);
+not_min := \project_{type1}(\select_{cnt2 < cnt1}(tc1 \cross tc2));
+not_min_types := \rename_{type <- type1}(not_min);
+min_types := \project_{type}(type_cnt) \diff not_min_types;
+
+\rename_{loanType <- type}(min_types)

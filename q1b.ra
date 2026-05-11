@@ -1,0 +1,2 @@
+cust_borr := customer \louterjoin_{name = cname} borrower;
+\aggr_{name; COUNT(lno) AS loanCount}(cust_borr)
