@@ -1,10 +1,15 @@
-type_cname := \project_{type, cname}(loan \louterjoin_{no = lno} borrower);
-type_cnt := \aggr_{type; COUNT(cname) AS cnt}(type_cname);
-
-tc1 := \rename_{type1 <- type, cnt1 <- cnt}(type_cnt);
-tc2 := \rename_{type2 <- type, cnt2 <- cnt}(type_cnt);
-not_min := \project_{type1}(\select_{cnt2 < cnt1}(tc1 \cross tc2));
-not_min_types := \rename_{type <- type1}(not_min);
-min_types := \project_{type}(type_cnt) \diff not_min_types;
-
+type_cname = \project_{type, cname}(loan \join_{no = lno} borrower);
+type_cnt_inner = \aggr_{type; COUNT(cname) AS cnt}(type_cname);
+all_types = \project_{type}(loan);
+types_without = all_types \diff \project_{type}(type_cnt_inner);
+zero_entry = \aggr_{; COUNT(cname) AS cnt}(type_cname \diff type_cname);
+zero_type_cnt = types_without \cross zero_entry;
+type_cnt = type_cnt_inner \union zero_type_cnt;
+tc1_a = \rename_{type1 <- type}(type_cnt);
+tc1 = \rename_{cnt1 <- cnt}(tc1_a);
+tc2_a = \rename_{type2 <- type}(type_cnt);
+tc2 = \rename_{cnt2 <- cnt}(tc2_a);
+not_min = \project_{type1}(\select_{cnt2 < cnt1}(tc1 \cross tc2));
+not_min_types = \rename_{type <- type1}(not_min);
+min_types = \project_{type}(type_cnt) \diff not_min_types;
 \rename_{loanType <- type}(min_types)
