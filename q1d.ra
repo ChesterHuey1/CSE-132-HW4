@@ -1,7 +1,7 @@
-all_types := \project_{type}(loan);
-all_custs := \project_{name}(customer);
-required := all_custs \cross all_types;
-cust_loan_type := \project_{name, type}((customer \join_{name = cname} borrower) \join_{lno = no} loan);
-missing := required \diff cust_loan_type;
-bad_custs := \project_{name}(missing);
-\project_{name}(customer) \diff bad_custs
+all_types :- \project_{type}(loan);
+all_custs :- \project_{name}(customer);
+required :- all_custs \cross all_types;
+cust_loan_type :- \project_{name, type}((customer \join_{name = cname} borrower) \join_{lno = no} loan);
+missing :- required \diff cust_loan_type;
+bad_custs :- \project_{name}(missing);
+\project_{name}(customer) \diff bad_custs;

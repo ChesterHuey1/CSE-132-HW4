@@ -1,5 +1,5 @@
-borr_counts := \rename_{name <- cname}(\aggr_{cname; COUNT(lno) AS loanCount}(borrower));
-no_loan_custs := \project_{name}(customer) \diff \project_{name}(borr_counts);
-zero_entry := \aggr_{; COUNT(lno) AS loanCount}(borrower \diff borrower);
-zero_counts := no_loan_custs \cross zero_entry;
-borr_counts \union zero_counts
+borr_counts :- \rename_{name, loanCount}(\aggr_{cname: COUNT(lno)}(borrower));
+no_loan_custs :- \project_{name}(customer) \diff \project_{name}(borr_counts);
+zero_entry :- \rename_{loanCount}(\aggr_{COUNT(lno)}(borrower \diff borrower));
+zero_counts :- no_loan_custs \cross zero_entry;
+borr_counts \union zero_counts;
