@@ -1,10 +1,10 @@
-borr_per_loan = \rename_{no <- lno}(\aggr_{lno; COUNT(cname) AS borr_count}(borrower));
-loan_cnt_inner = \project_{no, type, borr_count}(loan \join borr_per_loan);
-all_loan_nt = \project_{no, type}(loan);
-loans_without = all_loan_nt \diff \project_{no, type}(loan_cnt_inner);
-zero_entry = \aggr_{; COUNT(cname) AS borr_count}(borrower \diff borrower);
-zero_loan_cnt = loans_without \cross zero_entry;
-loan_borr_cnt = loan_cnt_inner \union zero_loan_cnt;
-type_avg = \aggr_{type; AVG(borr_count) AS avg_count}(loan_borr_cnt);
-loan_vs_avg = loan_borr_cnt \join type_avg;
+borr_per_loan := \rename_{no <- lno}(\aggr_{lno; COUNT(cname) AS borr_count}(borrower));
+loan_cnt_inner := \project_{no, type, borr_count}(loan \join borr_per_loan);
+all_loan_nt := \project_{no, type}(loan);
+loans_without := all_loan_nt \diff \project_{no, type}(loan_cnt_inner);
+zero_entry := \aggr_{; COUNT(cname) AS borr_count}(borrower \diff borrower);
+zero_loan_cnt := loans_without \cross zero_entry;
+loan_borr_cnt := loan_cnt_inner \union zero_loan_cnt;
+type_avg := \aggr_{type; AVG(borr_count) AS avg_count}(loan_borr_cnt);
+loan_vs_avg := loan_borr_cnt \join type_avg;
 \project_{no}(\select_{borr_count > avg_count}(loan_vs_avg))
